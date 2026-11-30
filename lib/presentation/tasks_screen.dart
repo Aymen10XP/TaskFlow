@@ -10,6 +10,7 @@ import '../repositories/task_repository.dart';
 import '../providers/app_preferences.dart';
 import '../services/reminder_service.dart';
 import '../services/auth_service.dart';
+import '../services/ad_service.dart';
 import '../l10n/app_strings.dart';
 import 'task_details_screen.dart';
 
@@ -593,6 +594,11 @@ class _TaskEditorState extends State<_TaskEditor> {
       }
       if (mounted) {
         Navigator.pop(context);
+        if (task == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            AdService.instance.onTaskCreated();
+          });
+        }
         if (_reminderAt != null && !reminderScheduled) {
           messenger.showSnackBar(
             SnackBar(content: Text(reminderFailureMessage)),

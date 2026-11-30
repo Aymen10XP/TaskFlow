@@ -11,7 +11,7 @@ flutter run
 
 ## Project setup
 
-The app uses Provider for state management. Core packages for Firebase Authentication, Cloud Firestore, Firebase Messaging, local task reminders, Google Sign-In, REST requests, persisted preferences, localization, and Google Mobile Ads are included in `pubspec.yaml`.
+The app uses Provider for state management. Firebase Authentication, Cloud Firestore, Firebase Messaging, local reminders, Google Sign-In, REST requests, persisted preferences, French/English/Arabic localization, and Google Mobile Ads are integrated.
 
 Firebase project `taskflow-eb787` is configured for Android (`com.taskflow.taskflow`), iOS (`com.taskflow.taskflow`), and web. `lib/firebase_options.dart` provides the generated client options, and `android/app/google-services.json` is the Android service configuration. `main.dart` initializes Firebase before starting the app. These client configuration values identify the Firebase apps; they are not server credentials. Keep service account keys and FCM server credentials out of the client project.
 
@@ -23,10 +23,36 @@ Enable Email/Password and Google providers in Firebase Authentication before usi
 - A profile document at `users/{uid}` is created on first sign-in and refreshed on later sign-ins.
 - Task create, list, edit, complete/reopen, and delete under `users/{uid}/tasks/{taskId}`.
 - User-owned task categories, category assignment, title search, and filtering by priority, category, and due date.
-- Optional reminder date/time stored with each task and scheduled as a local Android/iOS notification; tapping a reminder opens its task after sign-in. The app requests notification permission when a reminder is first saved.
-- Optional task reminder date/time with scheduled local notifications on Android and iOS; reminders follow the notification preference and are rescheduled when tasks change.
-- User-scoped Firestore access is expected by the app; the deployed Firestore rules must allow the signed-in owner to read and write their profile and task subcollection.
-- Light/dark theme preference saved locally.
+- Optional reminder date/time stored with each task and scheduled as a local Android/iOS notification; reminders follow the notification preference and are rescheduled when tasks change. Tapping a reminder opens its task after sign-in.
+- Firebase Cloud Messaging registration, foreground notification display, background notification delivery, and navigation to a task when its notification is opened.
+- A Cloud Function sends a push notification to a user's registered devices when that user creates a task. Device tokens are stored at `users/{uid}/devices/{token}`.
+- User-scoped Firestore access is expected by the app; the deployed Firestore rules must allow the signed-in owner to read and write their profile, tasks, categories, and device tokens.
+- Light/dark theme and language preference saved locally, with Arabic right-to-left layout.
+- Drawer, bottom navigation, task tabs, named routes with arguments, and a nested planner navigator for date-specific tasks.
+- Dashboard, task list/details, categories, settings, profile, insights, planner, planner day, productivity tips, sign-in, sign-up, and password reset screens.
+- Productivity quote list loaded from DummyJSON using `http`, `FutureBuilder`, and `ListView.builder`.
+- Google test banner on the dashboard and a Google test interstitial after every third new task.
+
+## Push notifications deployment
+
+The Flutter client registers the FCM token after sign-in. The Firestore rules include owner-only access to the `devices` subcollection. Install and deploy the backend after signing into the Firebase CLI:
+
+```sh
+cd functions
+npm install
+cd ..
+firebase deploy --only firestore:rules,functions
+```
+
+The Cloud Function runs in `europe-west1` and sends a task-created notification through Firebase Admin SDK. Cloud Functions deployment requires the Firebase project to have billing enabled. Never add an Admin SDK service-account key or FCM server credential to the Flutter app.
+
+The iOS Runner target has Push Notifications and Remote notifications background mode enabled. For iOS delivery, upload an APNs authentication key in Firebase Console → Project settings → Cloud Messaging and use a signing profile that supports push notifications. Android requests notification permission at runtime. Push delivery works on Android devices/emulators with Google Play services and iOS devices configured with APNs; web push is not included.
+
+## REST and ads
+
+The Productivity Ideas screen uses the documented DummyJSON quotes endpoint (`https://dummyjson.com/quotes`). This endpoint provides sample quote content, so it is an integration example and not user-generated or TaskFlow data.
+
+The Android and iOS AdMob application IDs and banner/interstitial units in this repository are Google's sample test IDs. Replace them with your own AdMob app and unit IDs only when preparing a release. The app never uses live ad IDs in this implementation.
 
 Feature code is organized under `lib/presentation`, `lib/models`, `lib/providers`, `lib/services`, and `lib/repositories`.
 
@@ -48,7 +74,7 @@ npm run test:firestore-rules
 
 The rules test command starts only the Firestore emulator, loads `firestore.rules`, runs the Node test suite, and shuts the emulator down. These tests do not connect to the production Firebase project.
 
-The productivity advice API endpoint has not been selected; document its endpoint, response format, and usage limits here when chosen. Local reminders are scheduled on the device and can be delayed by operating system battery policies; they do not replace FCM push notifications. Push notifications triggered by task actions require a trusted backend or Firebase Cloud Function. Never place FCM server credentials in the client app.
+Local reminders are scheduled on the device and can be delayed by operating system battery policies; they are separate from FCM push notifications. See [FEATURES_ADDED.md](FEATURES_ADDED.md) for implementation details and [DEMO_GUIDE.md](DEMO_GUIDE.md) for the complete setup and walkthrough. Never place FCM server credentials in the client app.
 
 ## Platform note
 

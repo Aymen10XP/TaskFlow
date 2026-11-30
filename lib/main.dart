@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
@@ -11,17 +13,30 @@ import 'presentation/auth_screen.dart';
 import 'presentation/task_details_screen.dart';
 import 'providers/app_preferences.dart';
 import 'services/reminder_service.dart';
+import 'services/push_notification_service.dart';
+import 'services/ad_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Future.wait([
+    initializeDateFormatting('en'),
+    initializeDateFormatting('fr'),
+    initializeDateFormatting('ar'),
+  ]);
   if (kIsWeb ||
       defaultTargetPlatform == TargetPlatform.android ||
       defaultTargetPlatform == TargetPlatform.iOS) {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    if (!kIsWeb) {
+      FirebaseMessaging.onBackgroundMessage(
+        firebaseMessagingBackgroundHandler,
+      );
+    }
   }
   await ReminderService.instance.initialize();
+  await AdService.instance.initialize();
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppPreferences()..load(),

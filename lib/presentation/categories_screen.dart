@@ -19,16 +19,27 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Future<void> _addCategory() async {
     final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.tr('newCategory')),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          decoration: InputDecoration(labelText: context.tr('categoryName')),
-          onSubmitted: (value) => Navigator.pop(context, value),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 40,
+            decoration: InputDecoration(labelText: context.tr('categoryName')),
+            validator: (value) => value == null || value.trim().isEmpty
+                ? context.tr('enterCategory')
+                : null,
+            onFieldSubmitted: (value) {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(context, value);
+              }
+            },
+          ),
         ),
         actions: [
           TextButton(
@@ -36,7 +47,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             child: Text(context.tr('cancel')),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(context, controller.text);
+              }
+            },
             child: Text(context.tr('add')),
           ),
         ],

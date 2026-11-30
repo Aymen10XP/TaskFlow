@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../models/task.dart';
 import '../repositories/task_repository.dart';
+import '../services/ad_service.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({required this.user, super.key});
@@ -131,6 +132,8 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            const Center(child: TaskFlowBannerAd()),
           ],
         );
       },

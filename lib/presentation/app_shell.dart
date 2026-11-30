@@ -8,7 +8,12 @@ import 'dashboard_screen.dart';
 import 'settings_screen.dart';
 import 'task_details_screen.dart';
 import 'tasks_screen.dart';
+import 'advice_screen.dart';
+import 'insights_screen.dart';
+import 'planner_screen.dart';
+import 'profile_screen.dart';
 import '../services/reminder_service.dart';
+import '../services/push_notification_service.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({required this.user, super.key});
@@ -26,16 +31,24 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     _registerReminderTapHandler();
+    PushNotificationService.instance
+        .initializeForUser(widget.user.uid)
+        .catchError((_) {});
   }
 
   @override
   void didUpdateWidget(covariant AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.user.uid != widget.user.uid) _registerReminderTapHandler();
+    if (oldWidget.user.uid != widget.user.uid) {
+      PushNotificationService.instance
+          .initializeForUser(widget.user.uid)
+          .catchError((_) {});
+    }
   }
 
   void _registerReminderTapHandler() {
-    ReminderService.instance.setOnReminderTap((userId, taskId) {
+    void openTask(String userId, String taskId) {
       if (!mounted || userId != widget.user.uid) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || userId != widget.user.uid) return;
@@ -44,12 +57,16 @@ class _AppShellState extends State<AppShell> {
           arguments: TaskDetailsArguments(userId: userId, taskId: taskId),
         );
       });
-    });
+    }
+
+    ReminderService.instance.setOnReminderTap(openTask);
+    PushNotificationService.instance.setTapHandler(openTask);
   }
 
   @override
   void dispose() {
     ReminderService.instance.clearOnReminderTap();
+    PushNotificationService.instance.dispose();
     super.dispose();
   }
 
@@ -109,6 +126,46 @@ class _AppShellState extends State<AppShell> {
                       builder: (_) => CategoriesScreen(user: widget.user),
                     ),
                   );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(context.tr('profile')),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(user: widget.user),
+                  ));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: Text(context.tr('planner')),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute<void>(
+                    builder: (_) => PlannerScreen(user: widget.user),
+                  ));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.insights_outlined),
+                title: Text(context.tr('insights')),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute<void>(
+                    builder: (_) => InsightsScreen(user: widget.user),
+                  ));
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.lightbulb_outline),
+                title: Text(context.tr('productivityTips')),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute<void>(
+                    builder: (_) => const AdviceScreen(),
+                  ));
                 },
               ),
               const Spacer(),

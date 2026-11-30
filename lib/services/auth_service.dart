@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart'
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../firebase_options.dart';
+import 'push_notification_service.dart';
 
 class AuthService {
   AuthService._();
@@ -86,6 +87,14 @@ class AuthService {
       _auth.sendPasswordResetEmail(email: email.trim());
 
   Future<void> signOut() async {
+    final currentUser = _auth.currentUser;
+    if (currentUser != null) {
+      try {
+        await PushNotificationService.instance.disableForUser(currentUser.uid);
+      } catch (_) {
+        // Signing out should still work if token cleanup is temporarily offline.
+      }
+    }
     await _auth.signOut();
     if (_googleInitialized) {
       await GoogleSignIn.instance.signOut();

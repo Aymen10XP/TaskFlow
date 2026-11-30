@@ -6,6 +6,7 @@ import '../l10n/app_strings.dart';
 import '../providers/app_preferences.dart';
 import '../repositories/task_repository.dart';
 import '../services/reminder_service.dart';
+import '../services/push_notification_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({required this.user, super.key});
@@ -20,6 +21,19 @@ class SettingsScreen extends StatelessWidget {
     final strings = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await preferences.setNotificationsEnabled(enabled);
+    try {
+      if (enabled) {
+        await PushNotificationService.instance.initializeForUser(user.uid);
+      } else {
+        await PushNotificationService.instance.disableForUser(user.uid);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(strings.get('notificationSetupError'))),
+        );
+      }
+    }
     var scheduled = false;
     try {
       final repository = TaskRepository(userId: user.uid);
