@@ -2,6 +2,14 @@
 
 This document describes the features implemented from the remaining TaskFlow requirements and where their code lives. It covers the latest feature pass; it does not replace the project overview in `README.md`.
 
+## Offline SQLite task database
+
+`lib/repositories/task_local_store.dart` provides a user-scoped SQLite task cache on Android, iOS, and macOS. Task screens read from the local database immediately, while Firestore snapshots refresh synchronized rows in the background.
+
+Creates, edits, status changes, and deletions are written locally first. Each offline operation carries a pending marker, so a later cloud snapshot cannot overwrite an unsynchronized local change. `TaskRepository.synchronize` replays the queue when Firestore becomes available and then clears the marker. Deleted tasks use local tombstones so they remain hidden until the cloud deletion succeeds.
+
+The implementation uses an in-memory fallback on web and unsupported desktop targets, avoiding regressions on platforms without the `sqflite` plugin. `test/task_local_store_test.dart` exercises the actual SQLite schema with an in-memory native database.
+
 ## Firebase Cloud Messaging
 
 ### Client behavior
@@ -70,6 +78,7 @@ Category creation now uses a `Form` and `TextFormField` validator so a blank cat
 | Path | Purpose |
 | --- | --- |
 | `lib/services/push_notification_service.dart` | FCM permissions, token registration, foreground messages, notification taps |
+| `lib/repositories/task_local_store.dart` | SQLite cache, pending operation queue, and cloud reconciliation |
 | `functions/index.js` | Push on task creation and cleanup of invalid device tokens |
 | `firestore.rules` | Per-user access to profile, tasks, categories, and device tokens |
 | `lib/services/ad_service.dart` | Test banner/interstitial IDs and loading lifecycle |

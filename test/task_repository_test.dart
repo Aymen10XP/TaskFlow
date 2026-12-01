@@ -3,18 +3,27 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:taskflow/models/task.dart';
 import 'package:taskflow/repositories/task_repository.dart';
+import 'package:taskflow/repositories/task_local_store.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
   late TaskRepository repository;
+  late MemoryTaskLocalStore localStore;
 
   CollectionReference<Map<String, dynamic>> tasksFor(String uid) =>
       firestore.collection('users').doc(uid).collection('tasks');
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
-    repository = TaskRepository(userId: 'alice', firestore: firestore);
+    localStore = MemoryTaskLocalStore();
+    repository = TaskRepository(
+      userId: 'alice',
+      firestore: firestore,
+      localStore: localStore,
+    );
   });
+
+  tearDown(() => localStore.close());
 
   test('createTask trims text and writes the expected task fields', () async {
     final dueAt = DateTime(2026, 12, 1, 9);
@@ -49,7 +58,9 @@ void main() {
         .doc('newer')
         .set(_taskData(title: 'Newer task', createdAt: DateTime(2026, 2, 1)));
 
-    final result = await repository.watchTasks().first;
+    final result = await repository.watchTasks().firstWhere(
+      (tasks) => tasks.length == 2,
+    );
 
     expect(result.map((task) => task.title), ['Newer task', 'Older task']);
   });
@@ -102,7 +113,11 @@ void main() {
   });
 
   test('repository writes are scoped to its configured user', () async {
-    final bobRepository = TaskRepository(userId: 'bob', firestore: firestore);
+    final bobRepository = TaskRepository(
+      userId: 'bob',
+      firestore: firestore,
+      localStore: localStore,
+    );
 
     await repository.createTask(
       title: 'Alice task',
