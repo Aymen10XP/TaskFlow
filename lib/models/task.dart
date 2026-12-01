@@ -27,6 +27,31 @@ class Task {
   final String? categoryId;
   final DateTime? reminderAt;
 
+  Task copyWith({
+    String? id,
+    String? title,
+    String? description,
+    TaskStatus? status,
+    TaskPriority? priority,
+    DateTime? createdAt,
+    DateTime? dueAt,
+    String? categoryId,
+    DateTime? reminderAt,
+    bool clearDueAt = false,
+    bool clearCategoryId = false,
+    bool clearReminderAt = false,
+  }) => Task(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    status: status ?? this.status,
+    priority: priority ?? this.priority,
+    createdAt: createdAt ?? this.createdAt,
+    dueAt: clearDueAt ? null : dueAt ?? this.dueAt,
+    categoryId: clearCategoryId ? null : categoryId ?? this.categoryId,
+    reminderAt: clearReminderAt ? null : reminderAt ?? this.reminderAt,
+  );
+
   factory Task.fromDocument(DocumentSnapshot<Map<String, dynamic>> document) {
     final data = document.data()!;
     return Task(

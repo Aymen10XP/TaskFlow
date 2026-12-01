@@ -11,7 +11,7 @@ flutter run
 
 ## Project setup
 
-The app uses Provider for state management. Firebase Authentication, Cloud Firestore, Firebase Messaging, local reminders, Google Sign-In, REST requests, persisted preferences, French/English/Arabic localization, and Google Mobile Ads are integrated.
+The app uses Provider for state management. Firebase Authentication, Cloud Firestore, Firebase Messaging, local reminders, Google Sign-In, REST requests, persisted preferences, French/English/Arabic localization, Google Mobile Ads, and an offline SQLite task cache are integrated.
 
 Firebase project `taskflow-eb787` is configured for Android (`com.taskflow.taskflow`), iOS (`com.taskflow.taskflow`), and web. `lib/firebase_options.dart` provides the generated client options, and `android/app/google-services.json` is the Android service configuration. `main.dart` initializes Firebase before starting the app. These client configuration values identify the Firebase apps; they are not server credentials. Keep service account keys and FCM server credentials out of the client project.
 
@@ -22,6 +22,7 @@ Enable Email/Password and Google providers in Firebase Authentication before usi
 - Email/password registration and sign-in, Google sign-in, password reset, and sign-out.
 - A profile document at `users/{uid}` is created on first sign-in and refreshed on later sign-ins.
 - Task create, list, edit, complete/reopen, and delete under `users/{uid}/tasks/{taskId}`.
+- An offline-first SQLite cache stores each user's tasks on Android, iOS, and macOS. Local creates, edits, status changes, and deletions are queued and synchronized with Firestore after connectivity returns. Web and unsupported desktop targets use an in-memory fallback.
 - User-owned task categories, category assignment, title search, and filtering by priority, category, and due date.
 - Optional reminder date/time stored with each task and scheduled as a local Android/iOS notification; reminders follow the notification preference and are rescheduled when tasks change. Tapping a reminder opens its task after sign-in.
 - Firebase Cloud Messaging registration, foreground notification display, background notification delivery, and navigation to a task when its notification is opened.
@@ -63,6 +64,8 @@ Run Flutter unit and widget tests with:
 ```sh
 flutter test
 ```
+
+SQLite cache tests run against an isolated in-memory SQLite database and verify user isolation, task ordering, queued offline changes, deletion tombstones, and remote reconciliation.
 
 Task repository tests use an in-memory Firestore fake. Firestore security rules are tested against the local Emulator Suite, using the isolated `demo-taskflow` project ID. The rules test requires Node.js 24.12 or newer and the Firebase CLI. Install the CLI if it is not already available, then install the Node test dependencies:
 
