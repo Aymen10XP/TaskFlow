@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "853122043103-njh9iumascim30492qijc1es0ni8khcb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.taskflow.taskflow",
+            "certificate_hash": "bf2175be4cce650900fba90ce9673c027600d1b3"
+          }
+        },
+        {
           "client_id": "853122043103-0de0l93km71kgce080fmagvfo6lbd9ne.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "853122043103-0de0l93km71kgce080fmagvfo6lbd9ne.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "853122043103-tnugphsbp5ndkugs9bsj2gkrl9lfk5je.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.taskflow.taskflow"
+              }
             }
           ]
         }
