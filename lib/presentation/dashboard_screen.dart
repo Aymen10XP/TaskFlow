@@ -158,9 +158,9 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 350),
     decoration: BoxDecoration(
-      color: color.withValues(alpha: 0.12),
+      color: color.withValues(alpha: value > 0 ? 0.18 : 0.08),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: color.withValues(alpha: 0.25)),
+      border: Border.all(color: color.withValues(alpha: value > 0 ? 0.5 : 0.2)),
     ),
     padding: const EdgeInsets.all(16),
     child: Column(

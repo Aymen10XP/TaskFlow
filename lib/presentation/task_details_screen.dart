@@ -47,18 +47,38 @@ class TaskDetailsScreen extends StatelessWidget {
   }
 }
 
-class _Details extends StatelessWidget {
+class _Details extends StatefulWidget {
   const _Details({required this.task, required this.repository});
 
   final Task task;
   final TaskRepository repository;
 
   @override
+  State<_Details> createState() => _DetailsState();
+}
+
+class _DetailsState extends State<_Details> {
+  bool _visible = false;
+
+  Task get task => widget.task;
+  TaskRepository get repository => widget.repository;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _visible = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return AnimatedOpacity(
-      opacity: 1,
-      duration: const Duration(milliseconds: 300),
+      opacity: _visible ? 1 : 0,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [

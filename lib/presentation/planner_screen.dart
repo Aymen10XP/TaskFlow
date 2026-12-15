@@ -6,57 +6,96 @@ import '../l10n/app_strings.dart';
 import '../models/task.dart';
 import '../repositories/task_repository.dart';
 
-class PlannerScreen extends StatelessWidget {
-  const PlannerScreen({required this.user, super.key});
+class PlannerScreen extends StatefulWidget {
+  const PlannerScreen({required this.user, this.repository, super.key});
   final User user;
+  final TaskRepository? repository;
 
   @override
-  Widget build(BuildContext context) => Navigator(
-    onGenerateRoute: (settings) {
-      if (settings.name == '/planner/day') {
-        final date = settings.arguments;
-        if (date is DateTime) {
-          return MaterialPageRoute<void>(
-            settings: settings,
-            builder: (_) => _PlannerDayScreen(user: user, date: date),
-          );
+  State<PlannerScreen> createState() => _PlannerScreenState();
+}
+
+class _PlannerScreenState extends State<PlannerScreen> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final _repository =
+      widget.repository ?? TaskRepository(userId: widget.user.uid);
+
+  @override
+  Widget build(BuildContext context) => NavigatorPopHandler<void>(
+    onPopWithResult: (_) => _navigatorKey.currentState!.pop(),
+    child: Navigator(
+      key: _navigatorKey,
+      onGenerateRoute: (settings) {
+        if (settings.name == '/planner/day') {
+          final date = settings.arguments;
+          if (date is DateTime) {
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) =>
+                  _PlannerDayScreen(repository: _repository, date: date),
+            );
+          }
         }
-      }
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (_) => _PlannerListScreen(user: user),
-      );
-    },
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => _PlannerListScreen(repository: _repository),
+        );
+      },
+    ),
   );
 }
 
 class _PlannerListScreen extends StatelessWidget {
-  const _PlannerListScreen({required this.user});
-  final User user;
+  const _PlannerListScreen({required this.repository});
+  final TaskRepository repository;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.tr('planner'))),
+    appBar: AppBar(
+      title: Text(context.tr('planner')),
+      leading: BackButton(
+        onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+      ),
+    ),
     body: StreamBuilder<List<Task>>(
-      stream: TaskRepository(userId: user.uid).watchTasks(),
+      stream: repository.watchTasks(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Center(child: Text(context.tr('errorGeneric')));
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final tasks = snapshot.data!.where((task) => task.dueAt != null).toList()
-          ..sort((a, b) => a.dueAt!.compareTo(b.dueAt!));
-        if (tasks.isEmpty) return Center(child: Text(context.tr('noPlannedTasks')));
-        final days = <DateTime>{for (final task in tasks) DateUtils.dateOnly(task.dueAt!)}.toList()..sort();
+        if (snapshot.hasError) {
+          return Center(child: Text(context.tr('errorGeneric')));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final tasks =
+            snapshot.data!.where((task) => task.dueAt != null).toList()
+              ..sort((a, b) => a.dueAt!.compareTo(b.dueAt!));
+        if (tasks.isEmpty) {
+          return Center(child: Text(context.tr('noPlannedTasks')));
+        }
+        final days = <DateTime>{
+          for (final task in tasks) DateUtils.dateOnly(task.dueAt!),
+        }.toList()..sort();
         return ListView.builder(
           itemCount: days.length,
           itemBuilder: (context, index) {
             final date = days[index];
-            final dayTasks = tasks.where((task) => DateUtils.isSameDay(task.dueAt, date)).length;
+            final dayTasks = tasks
+                .where((task) => DateUtils.isSameDay(task.dueAt, date))
+                .length;
             return ListTile(
               leading: const Icon(Icons.event_note_outlined),
-              title: Text(DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString()).format(date)),
-              subtitle: Text(context.tr('plannedTaskCount', {'count': '$dayTasks'})),
+              title: Text(
+                DateFormat.yMMMMEEEEd(
+                  Localizations.localeOf(context).toString(),
+                ).format(date),
+              ),
+              subtitle: Text(
+                context.tr('plannedTaskCount', {'count': '$dayTasks'}),
+              ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).pushNamed('/planner/day', arguments: date),
+              onTap: () =>
+                  Navigator.of(context)
+                      .pushNamed('/planner/day', arguments: date),
             );
           },
         );
@@ -66,26 +105,43 @@ class _PlannerListScreen extends StatelessWidget {
 }
 
 class _PlannerDayScreen extends StatelessWidget {
-  const _PlannerDayScreen({required this.user, required this.date});
-  final User user;
+  const _PlannerDayScreen({required this.repository, required this.date});
+  final TaskRepository repository;
   final DateTime date;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(date))),
+    appBar: AppBar(
+      title: Text(
+        DateFormat.yMMMd(Localizations.localeOf(context).toString())
+            .format(date),
+      ),
+    ),
     body: StreamBuilder<List<Task>>(
-      stream: TaskRepository(userId: user.uid).watchTasks(),
+      stream: repository.watchTasks(),
       builder: (context, snapshot) {
-        if (snapshot.hasError) return Center(child: Text(context.tr('errorGeneric')));
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        final tasks = snapshot.data!.where((task) => DateUtils.isSameDay(task.dueAt, date)).toList();
-        if (tasks.isEmpty) return Center(child: Text(context.tr('noPlannedTasks')));
+        if (snapshot.hasError) {
+          return Center(child: Text(context.tr('errorGeneric')));
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final tasks = snapshot.data!
+            .where((task) => DateUtils.isSameDay(task.dueAt, date))
+            .toList();
+        if (tasks.isEmpty) {
+          return Center(child: Text(context.tr('noPlannedTasks')));
+        }
         return ListView.builder(
           itemCount: tasks.length,
           itemBuilder: (context, index) {
             final task = tasks[index];
             return ListTile(
-              leading: Icon(task.status == TaskStatus.done ? Icons.check_circle : Icons.task_alt),
+              leading: Icon(
+                task.status == TaskStatus.done
+                    ? Icons.check_circle
+                    : Icons.task_alt,
+              ),
               title: Text(task.title),
               subtitle: Text(task.description),
             );

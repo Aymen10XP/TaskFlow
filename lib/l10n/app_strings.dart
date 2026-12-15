@@ -21,6 +21,10 @@ class AppStrings {
 
   static const _values = <String, Map<String, String>>{
     'en': {
+      'errorGoogleConfiguration': 'Google sign-in is not available for this app yet. Please contact the app administrator.',
+      'errorGoogleInterrupted': 'Google sign-in did not complete. Please try again or use email and password.',
+      'errorGoogleSignIn':
+          'Could not sign in with Google. Check your connection and try again.',
       'appName': 'TaskFlow',
       'dashboard': 'Dashboard',
       'tasks': 'Tasks',
@@ -154,6 +158,10 @@ class AppStrings {
       'errorGeneric': 'Something went wrong. Please try again.',
     },
     'fr': {
+      'errorGoogleConfiguration': 'La connexion Google n’est pas encore disponible pour cette application. Contactez l’administrateur.',
+      'errorGoogleInterrupted': 'La connexion Google n’a pas abouti. Réessayez ou utilisez votre email et mot de passe.',
+      'errorGoogleSignIn':
+          'Connexion Google impossible. Vérifiez votre connexion et réessayez.',
       'appName': 'TaskFlow',
       'dashboard': 'Tableau de bord',
       'tasks': 'Tâches',
@@ -232,7 +240,8 @@ class AppStrings {
       'planner': 'Planificateur',
       'noPlannedTasks': 'Aucune tâche n’a encore de date limite.',
       'plannedTaskCount': '{count} tâches prévues',
-      'notificationSetupError': 'Impossible de modifier les notifications push.',
+      'notificationSetupError':
+          'Impossible de modifier les notifications push.',
       'delete': 'Supprimer',
       'deleteTask': 'Supprimer la tâche ?',
       'deleteConfirmation': '« {title} » sera définitivement supprimée.',
@@ -286,6 +295,10 @@ class AppStrings {
       'errorGeneric': 'Une erreur est survenue. Veuillez réessayer.',
     },
     'ar': {
+      'errorGoogleConfiguration': 'تسجيل الدخول عبر Google غير متاح لهذا التطبيق بعد. يرجى الاتصال بمسؤول التطبيق.',
+      'errorGoogleInterrupted': 'لم يكتمل تسجيل الدخول عبر Google. حاول مجددًا أو استخدم البريد الإلكتروني وكلمة المرور.',
+      'errorGoogleSignIn':
+          'تعذر تسجيل الدخول عبر Google. تحقق من اتصالك وحاول مجددًا.',
       'appName': 'تاسك فلو',
       'dashboard': 'لوحة التحكم',
       'tasks': 'المهام',

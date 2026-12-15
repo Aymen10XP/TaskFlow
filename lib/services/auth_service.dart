@@ -98,7 +98,7 @@ class AuthService {
     await _auth.signOut();
     if (_googleInitialized) {
       await GoogleSignIn.instance.signOut();
-      _googleInitialized = false;
+      // Initialization belongs to the SDK lifetime, not to a login session.
     }
   }
 
@@ -124,6 +124,19 @@ class AuthService {
 }
 
 String authErrorKey(Object error) {
+  if (error is GoogleSignInException) {
+    switch (error.code) {
+      case GoogleSignInExceptionCode.clientConfigurationError:
+      case GoogleSignInExceptionCode.providerConfigurationError:
+        return 'errorGoogleConfiguration';
+      case GoogleSignInExceptionCode.canceled:
+      case GoogleSignInExceptionCode.interrupted:
+        // Android can also report a configuration failure as cancellation.
+        return 'errorGoogleInterrupted';
+      default:
+        return 'errorGoogleSignIn';
+    }
+  }
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'invalid-email':

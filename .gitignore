@@ -38,6 +38,9 @@ migrate_working_dir/
 # Private project history and setup notes
 /PROJECT_SETUP_NOTES.md
 
+# Local presentation and code walkthrough material for the professor
+/professor-guide/
+
 # Symbolication related
 app.*.symbols
 
@@ -45,6 +48,7 @@ app.*.symbols
 app.*.map.json
 
 # Android Studio will place build artifacts here
+/android/.kotlin/
 /android/app/debug
 /android/app/profile
 /android/app/release
